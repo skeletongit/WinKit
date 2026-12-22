@@ -21,7 +21,7 @@ Tick the boxes, hit `install`, go make some tea.
 | **Always up to date** | No versions are hardcoded: WinKit looks up the latest ones at startup |
 | **Portable** | Many programs can simply be unpacked into a folder of your choice |
 | **Extensions** | Adds extensions to Chrome, Brave, Helium and Firefox |
-| **Signature check** | The publisher of 53 programs is verified before anything runs |
+| **Signature check** | The publisher of 57 programs is verified before anything runs |
 | **Single file** | About 15 MB, WinKit itself needs no installation |
 
 ## Usage
@@ -78,7 +78,7 @@ Tick the boxes, hit `install`, go make some tea.
 | **Peace** | Friendly interface for Equalizer APO, its installer asks for settings | yes |  | yes |
 | **qBittorrent** | Ad-free torrent client | yes |  |  |
 | **ShareX** | Screenshots and screen recording | yes | yes |  |
-| **Shutter Encoder** | Video and audio converter | yes | yes |  |
+| **Shutter Encoder** | Video and audio converter | yes | yes | yes |
 | **SoundCloud RPC** | SoundCloud client with Discord status and no ads | yes |  |  |
 | **Soundkeeper** | Keeps the sound card awake: no clicks or cut-off starts |  | yes |  |
 | **Spicetify** | Themes and extensions for Spotify, installs the marketplace | yes |  |  |
@@ -99,7 +99,7 @@ Tick the boxes, hit `install`, go make some tea.
 | **Filee** | Offline converter for images, documents, video and audio | yes | yes | yes |
 | **Notepad++** | Text editor | yes | yes | yes |
 | **Rufus** | Creates bootable USB drives |  | yes | yes |
-| **TranslucentTB** | Transparent taskbar | yes | yes |  |
+| **TranslucentTB** | Transparent taskbar | yes | yes | yes |
 | **Ventoy** | Multiboot USB drive: copy ISO files and boot |  | yes |  |
 | **WizTree** | Shows what takes up disk space | yes | yes | yes |
 
@@ -127,7 +127,7 @@ Tick the boxes, hit `install`, go make some tea.
 
 | Program | What it is | Install | Portable | Signature |
 |:--|:--|:-:|:-:|:-:|
-| **AMD Adrenalin** | Drivers and settings for AMD graphics cards | yes |  |  |
+| **AMD Adrenalin** | Drivers and settings for AMD graphics cards | yes |  | yes |
 | **Battery Monitor** | Wireless device battery level in the tray | yes |  |  |
 | **CPU-Z** | CPU, memory and motherboard details | yes | yes | yes |
 | **CRU** | Monitor overclocking and custom resolutions |  | yes |  |
@@ -200,7 +200,7 @@ Tick the boxes, hit `install`, go make some tea.
 |:--|:--|:-:|:-:|:-:|
 | **Antigravity** | Google's coding agents | yes |  | yes |
 | **Antigravity IDE** | Google's code editor with AI agents | yes |  | yes |
-| **ChatGPT** | ChatGPT app for Windows | yes |  |  |
+| **ChatGPT** | ChatGPT app for Windows | yes |  | yes |
 | **Claude** | Claude app for Windows | yes |  | yes |
 | **OpenCode** | Open-source AI coding agent | yes |  | yes |
 
