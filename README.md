@@ -1,246 +1,242 @@
 <div align="center">
 
-<img src="assets/logo.svg" width="112" alt="Логотип WinKit">
+<img src="assets/logo.svg" width="112" alt="WinKit logo">
 
 # WinKit
 
-**Весь нужный софт для Windows в одном окне.**<br>
-Отметил галочками, нажал `install`, пошёл пить чай.
+**All the Windows software you need, in one window.**<br>
+Tick the boxes, hit `install`, go make some tea.
 
-![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0c0c0c?style=for-the-badge&labelColor=5a5a5a)
-![Rust](https://img.shields.io/badge/Rust-2024-0c0c0c?style=for-the-badge&logo=rust&labelColor=5a5a5a)
-![Программ](https://img.shields.io/badge/программ-81-16c60c?style=for-the-badge&labelColor=5a5a5a)
+[Download](../../releases) · [Catalog](#catalog) · [Security](#security) · [Build](#build)
 
-[Скачать](../../releases) · [Каталог](#-каталог) · [Безопасность](#-безопасность) · [Сборка](#-сборка)
-
-<img src="assets/screenshot.png" width="820" alt="Окно WinKit: список программ с версиями и режимами установки">
+<img src="assets/screenshot.png" width="820" alt="WinKit window: a list of programs with their versions and install modes">
 
 </div>
 
-## ✨ Возможности
+## Features
 
 | | |
 |:--|:--|
-| 📦 **Сразу пачкой** | Отмечаешь сколько угодно программ, WinKit ставит их по очереди и без лишних окон, если установщик это умеет |
-| 🔄 **Всегда свежее** | Версии не вшиты: при запуске WinKit сам находит последние |
-| 🎒 **Portable** | Многие программы можно не ставить, а просто распаковать в свою папку |
-| 🧩 **Расширения** | Добавляет расширения в Chrome, Brave, Helium и Firefox |
-| 🔒 **Проверка подписи** | У 53 программ перед запуском сверяется издатель |
-| 🪶 **Один файл** | Около 15 МБ, устанавливать сам WinKit не нужно |
+| **Batch install** | Pick as many programs as you like. WinKit installs them one after another, silently where the installer allows it |
+| **Always up to date** | No versions are hardcoded: WinKit looks up the latest ones at startup |
+| **Portable** | Many programs can simply be unpacked into a folder of your choice |
+| **Extensions** | Adds extensions to Chrome, Brave, Helium and Firefox |
+| **Signature check** | The publisher of 53 programs is verified before anything runs |
+| **Single file** | About 15 MB, WinKit itself needs no installation |
 
-## 🚀 Как пользоваться
+## Usage
 
-1. Скачай `WinKit.zip` из [релизов](../../releases) и распакуй или [собери сам](#-сборка).
-2. Запусти и подтверди права администратора: без них программы не поставить.
-3. Отметь нужное. `inst` означает обычную установку, `port` распаковку в `portable dir`.
-4. Нажми `[ install ]` и следи за колонкой `status`.
+1. Download `WinKit.zip` from [Releases](../../releases) and unpack it, or [build it yourself](#build).
+2. Run `WinKit.exe` and allow administrator access, which is required to install programs.
+3. Tick what you need. `inst` installs the program, `port` unpacks it into `portable dir`.
+4. Click `[ install ]` and watch the `status` column.
 
-## 📚 Каталог
+## Catalog
 
-81 программ и 10 расширений. 🔒 означает, что издатель сверяется перед запуском.
+81 programs and 10 browser extensions. "Yes" under Signature means the publisher is verified before the file is used.
 
 <details>
-<summary><b>🌐 Браузеры</b> (4)</summary>
+<summary><b>Browsers</b> (4)</summary>
 <br>
 
-| Программа | Что это | Установка | Portable | Подпись |
+| Program | What it is | Install | Portable | Signature |
 |:--|:--|:-:|:-:|:-:|
-| **Brave** | браузер на Chromium со встроенной блокировкой рекламы | ✅ | ✅ | 🔒 |
-| **Firefox** | браузер от Mozilla | ✅ |  | 🔒 |
-| **Google Chrome** | браузер от Google | ✅ |  | 🔒 |
-| **Helium** | лёгкий приватный браузер на Chromium, uBlock встроен | ✅ | ✅ | 🔒 |
+| **Brave** | Chromium browser with a built-in ad blocker | yes | yes | yes |
+| **Firefox** | Mozilla's web browser | yes |  | yes |
+| **Google Chrome** | Google's web browser | yes |  | yes |
+| **Helium** | Lightweight private Chromium browser with uBlock built in | yes | yes | yes |
 
 </details>
 
 <details>
-<summary><b>💬 Общение и удалённый доступ</b> (7)</summary>
+<summary><b>Chat and remote access</b> (7)</summary>
 <br>
 
-| Программа | Что это | Установка | Portable | Подпись |
+| Program | What it is | Install | Portable | Signature |
 |:--|:--|:-:|:-:|:-:|
-| **AnyDesk** | удалённый доступ к ПК |  | ✅ | 🔒 |
-| **Discord** | голосовые и текстовые чаты | ✅ |  | 🔒 |
-| **freshGram** | форк Telegram с кастомизацией и плагинами |  | ✅ |  |
-| **LocalSend** | передача файлов между устройствами по локальной сети | ✅ | ✅ | 🔒 |
-| **RustDesk** | удалённый доступ с открытым кодом | ✅ | ✅ | 🔒 |
-| **Telegram** | мессенджер | ✅ | ✅ | 🔒 |
-| **Vencord** | мод для Discord: плагины и темы | ✅ |  |  |
+| **AnyDesk** | Remote desktop access |  | yes | yes |
+| **Discord** | Voice and text chat | yes |  | yes |
+| **freshGram** | Telegram fork with customization and plugins |  | yes |  |
+| **LocalSend** | Sends files between devices over the local network | yes | yes | yes |
+| **RustDesk** | Open-source remote desktop access | yes | yes | yes |
+| **Telegram** | Messenger | yes | yes | yes |
+| **Vencord** | Discord mod with plugins and themes | yes |  |  |
 
 </details>
 
 <details>
-<summary><b>🎧 Медиа</b> (14)</summary>
+<summary><b>Media</b> (14)</summary>
 <br>
 
-| Программа | Что это | Установка | Portable | Подпись |
+| Program | What it is | Install | Portable | Signature |
 |:--|:--|:-:|:-:|:-:|
-| **Equalizer APO** | системный эквалайзер для всего звука | ✅ |  |  |
-| **foobar2000** | лёгкий аудиоплеер | ✅ |  | 🔒 |
-| **ImageGlass** | просмотрщик картинок | ✅ | ✅ | 🔒 |
-| **LosslessCut** | быстрая обрезка видео без перекодирования |  | ✅ |  |
-| **OBS Studio** | запись экрана и стримы | ✅ | ✅ | 🔒 |
-| **Peace** | удобный интерфейс для Equalizer APO, установщик спросит настройки | ✅ |  | 🔒 |
-| **qBittorrent** | торрент-клиент без рекламы | ✅ |  |  |
-| **ShareX** | скриншоты и запись экрана | ✅ | ✅ |  |
-| **Shutter Encoder** | конвертер видео и аудио | ✅ | ✅ |  |
-| **SoundCloud RPC** | клиент SoundCloud со статусом в Discord и без рекламы | ✅ |  |  |
-| **Soundkeeper** | не даёт звуковой карте засыпать: нет щелчков и обрезанного начала звука |  | ✅ |  |
-| **Spicetify** | темы и расширения для Spotify, ставит маркетплейс | ✅ |  |  |
-| **Spotify** | музыкальный стриминг | ✅ |  | 🔒 |
-| **VLC** | видеоплеер, открывает почти любой формат | ✅ | ✅ | 🔒 |
+| **Equalizer APO** | System-wide audio equalizer | yes |  |  |
+| **foobar2000** | Lightweight audio player | yes |  | yes |
+| **ImageGlass** | Image viewer | yes | yes | yes |
+| **LosslessCut** | Fast video trimming without re-encoding |  | yes |  |
+| **OBS Studio** | Screen recording and live streaming | yes | yes | yes |
+| **Peace** | Friendly interface for Equalizer APO, its installer asks for settings | yes |  | yes |
+| **qBittorrent** | Ad-free torrent client | yes |  |  |
+| **ShareX** | Screenshots and screen recording | yes | yes |  |
+| **Shutter Encoder** | Video and audio converter | yes | yes |  |
+| **SoundCloud RPC** | SoundCloud client with Discord status and no ads | yes |  |  |
+| **Soundkeeper** | Keeps the sound card awake: no clicks or cut-off starts |  | yes |  |
+| **Spicetify** | Themes and extensions for Spotify, installs the marketplace | yes |  |  |
+| **Spotify** | Music streaming | yes |  | yes |
+| **VLC** | Video player that opens almost any format | yes | yes | yes |
 
 </details>
 
 <details>
-<summary><b>🧰 Утилиты</b> (9)</summary>
+<summary><b>Utilities</b> (9)</summary>
 <br>
 
-| Программа | Что это | Установка | Portable | Подпись |
+| Program | What it is | Install | Portable | Signature |
 |:--|:--|:-:|:-:|:-:|
-| **7-Zip** | архиватор | ✅ |  |  |
-| **AutoHotkey** | скрипты для горячих клавиш и автоматизации | ✅ | ✅ |  |
-| **Everything** | мгновенный поиск файлов по всем дискам | ✅ | ✅ | 🔒 |
-| **Filee** | офлайн-конвертер файлов: картинки, документы, видео, аудио | ✅ | ✅ | 🔒 |
-| **Notepad++** | текстовый редактор | ✅ | ✅ | 🔒 |
-| **Rufus** | запись загрузочных флешек |  | ✅ | 🔒 |
-| **TranslucentTB** | прозрачная панель задач | ✅ | ✅ |  |
-| **Ventoy** | мультизагрузочная флешка: кидаешь iso и грузишься |  | ✅ |  |
-| **WizTree** | показывает, что занимает место на диске | ✅ | ✅ | 🔒 |
+| **7-Zip** | File archiver | yes |  |  |
+| **AutoHotkey** | Hotkey and automation scripts | yes | yes |  |
+| **Everything** | Instant file search across all drives | yes | yes | yes |
+| **Filee** | Offline converter for images, documents, video and audio | yes | yes | yes |
+| **Notepad++** | Text editor | yes | yes | yes |
+| **Rufus** | Creates bootable USB drives |  | yes | yes |
+| **TranslucentTB** | Transparent taskbar | yes | yes |  |
+| **Ventoy** | Multiboot USB drive: copy ISO files and boot |  | yes |  |
+| **WizTree** | Shows what takes up disk space | yes | yes | yes |
 
 </details>
 
 <details>
-<summary><b>👨‍💻 Разработка</b> (7)</summary>
+<summary><b>Development</b> (7)</summary>
 <br>
 
-| Программа | Что это | Установка | Portable | Подпись |
+| Program | What it is | Install | Portable | Signature |
 |:--|:--|:-:|:-:|:-:|
-| **Git** | система контроля версий | ✅ | ✅ | 🔒 |
-| **GitHub Desktop** | Git с нормальным интерфейсом | ✅ |  | 🔒 |
-| **Node.js** | JavaScript вне браузера, последняя LTS-версия | ✅ | ✅ | 🔒 |
-| **Python** | язык программирования, ставится в PATH | ✅ |  | 🔒 |
-| **Rust** | язык Rust через rustup | ✅ |  |  |
-| **VS Code** | редактор кода от Microsoft | ✅ | ✅ | 🔒 |
-| **Windows Terminal** | терминал от Microsoft с вкладками |  | ✅ |  |
+| **Git** | Version control system | yes | yes | yes |
+| **GitHub Desktop** | Git with a proper interface | yes |  | yes |
+| **Node.js** | JavaScript outside the browser, latest LTS release | yes | yes | yes |
+| **Python** | Programming language, added to PATH | yes |  | yes |
+| **Rust** | The Rust language, installed with rustup | yes |  |  |
+| **VS Code** | Microsoft's code editor | yes | yes | yes |
+| **Windows Terminal** | Microsoft's terminal with tabs |  | yes |  |
 
 </details>
 
 <details>
-<summary><b>🖥️ Железо</b> (16)</summary>
+<summary><b>Hardware</b> (16)</summary>
 <br>
 
-| Программа | Что это | Установка | Portable | Подпись |
+| Program | What it is | Install | Portable | Signature |
 |:--|:--|:-:|:-:|:-:|
-| **AMD Adrenalin** | драйверы и настройки для видеокарт AMD | ✅ |  |  |
-| **Battery Monitor** | заряд беспроводных девайсов в трее | ✅ |  |  |
-| **CPU-Z** | информация о процессоре, памяти и плате | ✅ | ✅ | 🔒 |
-| **CRU** | разгон частоты монитора и свои разрешения |  | ✅ |  |
-| **CrystalDiskInfo** | здоровье и температура SSD и HDD | ✅ | ✅ | 🔒 |
-| **DDU** | полное удаление видеодрайвера | ✅ |  | 🔒 |
-| **GPU-Z** | всё о видеокарте: чип, память, частоты, датчики |  | ✅ | 🔒 |
-| **HWiNFO** | самый подробный мониторинг и информация о железе | ✅ | ✅ | 🔒 |
-| **HWMonitor** | температуры, напряжения и обороты | ✅ | ✅ | 🔒 |
-| **LatencyMon** | ищет драйверы, из-за которых хрипит звук и лагает система | ✅ |  | 🔒 |
-| **MSI Afterburner** | разгон видеокарты и мониторинг в играх | ✅ |  | 🔒 |
-| **NGENUITY** | настройка девайсов HyperX | ✅ |  | 🔒 |
-| **NGENUITY Legacy** | старая версия NGENUITY для старых девайсов HyperX | ✅ |  | 🔒 |
-| **NVCleanstall** | установка драйвера NVIDIA без лишних компонентов |  | ✅ | 🔒 |
-| **NVIDIA App** | драйверы и настройки для видеокарт NVIDIA | ✅ |  | 🔒 |
-| **Profile Inspector** | скрытые настройки драйвера NVIDIA для каждой игры |  | ✅ |  |
+| **AMD Adrenalin** | Drivers and settings for AMD graphics cards | yes |  |  |
+| **Battery Monitor** | Wireless device battery level in the tray | yes |  |  |
+| **CPU-Z** | CPU, memory and motherboard details | yes | yes | yes |
+| **CRU** | Monitor overclocking and custom resolutions |  | yes |  |
+| **CrystalDiskInfo** | SSD and HDD health and temperature | yes | yes | yes |
+| **DDU** | Completely removes graphics drivers | yes |  | yes |
+| **GPU-Z** | Everything about the graphics card: chip, memory, clocks, sensors |  | yes | yes |
+| **HWiNFO** | The most detailed hardware information and monitoring | yes | yes | yes |
+| **HWMonitor** | Temperatures, voltages and fan speeds | yes | yes | yes |
+| **LatencyMon** | Finds drivers that cause audio crackling and system lag | yes |  | yes |
+| **MSI Afterburner** | GPU overclocking and in-game monitoring | yes |  | yes |
+| **NGENUITY** | Settings for HyperX devices | yes |  | yes |
+| **NGENUITY Legacy** | Older NGENUITY for older HyperX devices | yes |  | yes |
+| **NVCleanstall** | Installs the NVIDIA driver without extra components |  | yes | yes |
+| **NVIDIA App** | Drivers and settings for NVIDIA graphics cards | yes |  | yes |
+| **Profile Inspector** | Hidden NVIDIA driver settings for each game |  | yes |  |
 
 </details>
 
 <details>
-<summary><b>🎮 Игры</b> (8)</summary>
+<summary><b>Games</b> (8)</summary>
 <br>
 
-| Программа | Что это | Установка | Portable | Подпись |
+| Program | What it is | Install | Portable | Signature |
 |:--|:--|:-:|:-:|:-:|
-| **16Launcher** | лаунчер Minecraft с менеджером модов | ✅ |  |  |
-| **CurseForge** | моды и сборки для Minecraft и других игр, без Overwolf | ✅ |  | 🔒 |
-| **Epic Games** | магазин и лаунчер игр от Epic | ✅ |  | 🔒 |
-| **Lunar Client** | клиент Minecraft для PvP с FPS-бустом | ✅ |  | 🔒 |
-| **Modrinth App** | лаунчер Minecraft с модами из Modrinth | ✅ |  | 🔒 |
-| **OpenAugustus+** | клиент Minecraft 1.8.9, запуск через загрузчик .bat |  | ✅ |  |
-| **Prism Launcher** | лаунчер Minecraft с несколькими сборками | ✅ | ✅ |  |
-| **Steam** | магазин и лаунчер игр | ✅ |  | 🔒 |
+| **16Launcher** | Minecraft launcher with a mod manager | yes |  |  |
+| **CurseForge** | Mods and modpacks for Minecraft and other games, without Overwolf | yes |  | yes |
+| **Epic Games** | Epic's game store and launcher | yes |  | yes |
+| **Lunar Client** | Minecraft PvP client with an FPS boost | yes |  | yes |
+| **Modrinth App** | Minecraft launcher with mods from Modrinth | yes |  | yes |
+| **OpenAugustus+** | Minecraft 1.8.9 client, started with a .bat loader |  | yes |  |
+| **Prism Launcher** | Minecraft launcher with multiple instances | yes | yes |  |
+| **Steam** | Game store and launcher | yes |  | yes |
 
 </details>
 
 <details>
-<summary><b>⚙️ Система</b> (9)</summary>
+<summary><b>System</b> (9)</summary>
 <br>
 
-| Программа | Что это | Установка | Portable | Подпись |
+| Program | What it is | Install | Portable | Signature |
 |:--|:--|:-:|:-:|:-:|
-| **.NET Desktop 10** | среда .NET 10 для программ, которые её требуют | ✅ |  | 🔒 |
-| **.NET Desktop 8** | среда .NET 8 для программ, которые её требуют | ✅ |  | 🔒 |
-| **Autoruns** | всё, что запускается вместе с Windows |  | ✅ |  |
-| **BCUninstaller** | массовое удаление программ с остатками | ✅ |  |  |
-| **DirectX Runtime** | старые библиотеки DirectX 9–11, нужны многим играм | ✅ |  | 🔒 |
-| **Process Lasso** | управление приоритетами и ядрами процессов | ✅ |  | 🔒 |
-| **System Informer** | продвинутый диспетчер задач | ✅ | ✅ | 🔒 |
-| **TaskSlinger** | замена диспетчера задач |  | ✅ |  |
-| **VC++ Redist** | библиотеки, без которых не запускаются многие игры и проги | ✅ |  | 🔒 |
+| **.NET Desktop 10** | .NET 10 runtime for programs that require it | yes |  | yes |
+| **.NET Desktop 8** | .NET 8 runtime for programs that require it | yes |  | yes |
+| **Autoruns** | Everything that starts with Windows |  | yes |  |
+| **BCUninstaller** | Bulk uninstaller that also removes leftovers | yes |  |  |
+| **DirectX Runtime** | Older DirectX 9-11 libraries that many games need | yes |  | yes |
+| **Process Lasso** | Controls process priorities and CPU cores | yes |  | yes |
+| **System Informer** | Advanced task manager | yes | yes | yes |
+| **TaskSlinger** | Task Manager replacement |  | yes |  |
+| **VC++ Redist** | Libraries that many games and programs need to run | yes |  | yes |
 
 </details>
 
 <details>
-<summary><b>📡 Сеть</b> (2)</summary>
+<summary><b>Network</b> (2)</summary>
 <br>
 
-| Программа | Что это | Установка | Portable | Подпись |
+| Program | What it is | Install | Portable | Signature |
 |:--|:--|:-:|:-:|:-:|
-| **Happ** | VPN-клиент для подписок и ключей vless, vmess и других | ✅ |  | 🔒 |
-| **zapret** | обход блокировок Discord и YouTube без VPN, запуск general.bat от админа |  | ✅ |  |
+| **Happ** | VPN client for subscriptions and vless, vmess and other keys | yes |  | yes |
+| **zapret** | Unblocks Discord and YouTube without a VPN, run general.bat as administrator |  | yes |  |
 
 </details>
 
 <details>
-<summary><b>🤖 ИИ</b> (5)</summary>
+<summary><b>AI</b> (5)</summary>
 <br>
 
-| Программа | Что это | Установка | Portable | Подпись |
+| Program | What it is | Install | Portable | Signature |
 |:--|:--|:-:|:-:|:-:|
-| **Antigravity** | агенты для кода от Google | ✅ |  | 🔒 |
-| **Antigravity IDE** | редактор кода с ИИ-агентами от Google | ✅ |  | 🔒 |
-| **ChatGPT** | приложение ChatGPT для Windows | ✅ |  |  |
-| **Claude** | приложение Claude для Windows | ✅ |  | 🔒 |
-| **OpenCode** | ИИ-агент для кода с открытым исходником | ✅ |  | 🔒 |
+| **Antigravity** | Google's coding agents | yes |  | yes |
+| **Antigravity IDE** | Google's code editor with AI agents | yes |  | yes |
+| **ChatGPT** | ChatGPT app for Windows | yes |  |  |
+| **Claude** | Claude app for Windows | yes |  | yes |
+| **OpenCode** | Open-source AI coding agent | yes |  | yes |
 
 </details>
 
 <details>
-<summary><b>🧩 Расширения для браузеров</b> (10)</summary>
+<summary><b>Browser extensions</b> (10)</summary>
 <br>
 
-| Расширение | Что делает |
+| Extension | What it does |
 |:--|:--|
-| **Dark Reader** | тёмная тема для любых сайтов |
-| **Enhancer for YouTube** | настройки плеера YouTube: громкость, скорость, кино-режим |
-| **Ghostery** | блокировщик рекламы и трекеров |
-| **Privacy Badger** | блокирует трекеры от EFF |
-| **Proton Pass** | менеджер паролей от Proton |
-| **Save image as Type** | сохранение картинок в png, jpg или webp через пкм |
-| **SponsorBlock** | пропускает спонсорские вставки на YouTube |
-| **Tampermonkey** | запуск пользовательских скриптов на сайтах |
-| **TWP - Translate Web Pages** | перевод страниц целиком |
-| **Urban VPN Proxy** | бесплатный VPN; по данным исследователей, собирает переписки с ИИ-чатами |
+| **Dark Reader** | Dark theme for any website |
+| **Enhancer for YouTube** | YouTube player settings: volume, speed, cinema mode |
+| **Ghostery** | Ad and tracker blocker |
+| **Privacy Badger** | EFF's tracker blocker |
+| **Proton Pass** | Proton's password manager |
+| **Save image as Type** | Saves images as PNG, JPG or WebP from the context menu |
+| **SponsorBlock** | Skips sponsored segments on YouTube |
+| **Tampermonkey** | Runs user scripts on websites |
+| **TWP - Translate Web Pages** | Translates whole pages |
+| **Urban VPN Proxy** | Free VPN; researchers say it collects AI chat conversations |
 
 </details>
 
-## 🔐 Безопасность
+## Security
 
-- **Источники.** Файлы берутся с сайтов разработчиков, их страниц на GitHub и SourceForge или с зеркал, на которые ссылаются сами авторы. MSI Afterburner берётся по ссылке из каталога winget от Microsoft.
-- **Подпись.** Если издатель у программы с 🔒 не совпал, установщик не запустится. В portable-архивах подпись не проверяется.
-- **Только HTTPS.** По незащищённому соединению ничего не скачивается.
-- **Защита от подмены.** Установщики лежат в папке, куда может писать только администратор, и удаляются после установки.
+- **Sources.** Files come from the developers' own websites, their GitHub and SourceForge pages, or mirrors the authors link to. The MSI Afterburner link comes from Microsoft's winget catalog.
+- **Signatures.** If the publisher does not match, the installer will not run. Signatures inside portable archives are not checked.
+- **HTTPS only.** Nothing is downloaded over an unencrypted connection.
+- **Tamper protection.** Installers are kept in a folder only administrators can write to and are deleted afterwards.
 
-Программы без 🔒 авторы не подписывают, либо их подпись пока не сверяется. Все они принадлежат своим разработчикам, WinKit только скачивает и запускает их.
+Programs without a "yes" under Signature are either not signed by their authors or not verified yet. All programs belong to their respective developers. WinKit only downloads and runs them.
 
-## 🔨 Сборка
+## Build
 
-Нужны [Rust](https://rustup.rs) и [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) с Windows SDK.
+You need [Rust](https://rustup.rs) and [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with the Windows SDK.
 
 ```powershell
 git clone https://github.com/skeletongit/WinKit.git
@@ -248,16 +244,16 @@ cd WinKit
 cargo build --release
 ```
 
-Готовая программа: `target\release\winkit.exe`.
+The program will be at `target\release\winkit.exe`.
 
-Если собираешь файл для других, перед сборкой убери из него своё имя пользователя Windows, Rust вшивает пути в программу:
+Rust embeds file paths in the binary. If you plan to share your build, run this first to keep your Windows user name out of it:
 
 ```powershell
 $env:CARGO_ENCODED_RUSTFLAGS = "--remap-path-prefix=$env:USERPROFILE=~"
 ```
 
 <details>
-<summary><b>Тесты</b></summary>
+<summary><b>Tests</b></summary>
 <br>
 
 ```powershell
@@ -266,20 +262,20 @@ cargo test -- --ignored --skip downloads_verify
 cargo test downloads_verify -- --ignored --nocapture
 ```
 
-Первая команда проверяет логику, вторая по сети находит все программы и открывает ссылки. Третья скачивает весь каталог (около 7 ГБ), сверяет подписи, распаковывает portable и удаляет всё за собой. Ни одна ничего не устанавливает.
+The first command checks the logic. The second looks up every program online and opens its links. The third downloads the whole catalog (about 7 GB), verifies signatures, unpacks the portable versions and cleans up after itself. None of them install anything.
 
 </details>
 
 <details>
-<summary><b>Как добавить программу</b></summary>
+<summary><b>Adding a program</b></summary>
 <br>
 
-Добавь строку в `APPS` и описание в `desc()` в файле [`src/catalog.rs`](src/catalog.rs):
+Add a line to `APPS` and a description to `desc()` in [`src/catalog.rs`](src/catalog.rs):
 
 ```rust
 gh("Notepad++", "tools", "notepad-plus-plus/notepad-plus-plus", "npp.*.installer.x64.exe", "npp.*.portable.x64.zip", NSIS).signed("NOTEPAD++"),
 ```
 
-По порядку: название, категория, репозиторий, маска установщика, маска portable, ключи тихой установки. Имя в `.signed()` должно точно совпадать с CN в сертификате. Если издатель его сменил, новое имя будет в ошибке `signature check failed`.
+In order: name, category, repository, installer pattern, portable pattern, silent install switches. The name in `.signed()` must match the CN in the certificate exactly. If the publisher changes it, the new name appears in the `signature check failed` error.
 
 </details>
