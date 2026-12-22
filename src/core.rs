@@ -16,6 +16,7 @@ fn agent(redirects: u32) -> ureq::Agent {
         .timeout_connect(Duration::from_secs(15))
         .timeout_read(Duration::from_secs(60))
         .redirects(redirects)
+        .https_only(true)
         .user_agent("winkit")
         .tls_connector(std::sync::Arc::new(native_tls::TlsConnector::new().expect("windows tls")))
         .build()
@@ -37,7 +38,12 @@ pub fn resolve(app: &App) -> R<Rel> {
             let opt = |s: &str| (!s.is_empty()).then(|| s.to_string());
             return Ok(Rel { ver: "latest".into(), inst: opt(app.inst), port: opt(app.port) });
         }
-        Src::Page(url) => (String::new(), links(&get(url)?, url)),
+        Src::Page(url) => {
+            // a page may link elsewhere: leave its own site only when the signature will be checked
+            let signed = !app.signer.is_empty() && app.port.is_empty();
+            let files = links(&get(url)?, url).into_iter().filter(|u| signed || site(u) == site(url)).collect();
+            (String::new(), files)
+        }
         Src::Gh(repo) => {
             let (tag, files) = gh(repo)?;
             (tag.trim_start_matches(|c: char| !c.is_ascii_digit()).to_string(), files)
@@ -46,6 +52,7 @@ pub fn resolve(app: &App) -> R<Rel> {
         Src::Yml(base) => yml(base)?,
         Src::Winget(id) => winget(id)?,
         Src::Node => node()?,
+        Src::Firefox => firefox()?,
         Src::Ext(id) => return Ok(Rel { ver: "store".into(), inst: Some(id.into()), port: None }),
     };
     let pick = |pat: &str| pick(&files, pat).map(|u| u.replacen(app.swap.0, app.swap.1, 1));
@@ -99,6 +106,23 @@ fn node() -> R<(String, Vec<String>)> {
     Ok((ver.trim_start_matches('v').into(), vec![format!("{base}-x64.msi"), format!("{base}-win-x64.zip")]))
 }
 
+fn locale() -> String {
+    let mut buf = [0u16; 85];
+    let n = unsafe { GetUserDefaultLocaleName(buf.as_mut_ptr(), buf.len() as i32) };
+    String::from_utf16_lossy(&buf[..(n.max(1) - 1) as usize])
+}
+
+fn firefox() -> R<(String, Vec<String>)> {
+    let loc = locale();
+    let url = [loc.as_str(), loc.split('-').next().unwrap_or(""), "en-US"]
+        .iter()
+        .filter_map(|l| NOREDIR.get(&format!("https://download.mozilla.org/?product=firefox-latest-ssl&os=win64&lang={l}")).call().ok())
+        .find_map(|r| r.header("location").map(String::from))
+        .ok_or("no firefox download")?;
+    let ver = url.split("/releases/").nth(1).and_then(|s| s.split('/').next()).unwrap_or_default().to_string();
+    Ok((ver, vec![url]))
+}
+
 fn winget(id: &str) -> R<(String, Vec<String>)> {
     let p = format!("manifests/{}/{}", id[..1].to_lowercase(), id.replace('.', "/"));
     let html = get(&format!("https://github.com/microsoft/winget-pkgs/tree/master/{p}"))?;
@@ -136,6 +160,13 @@ fn links(html: &str, base: &str) -> Vec<String> {
 
 fn origin(url: &str) -> String {
     url.splitn(4, '/').take(3).collect::<Vec<_>>().join("/")
+}
+
+fn site(url: &str) -> String {
+    let host = url.split('/').nth(2).unwrap_or_default().to_lowercase();
+    let mut parts: Vec<&str> = host.rsplit('.').take(2).collect();
+    parts.reverse();
+    parts.join(".")
 }
 
 fn nums(s: &str) -> Vec<u64> {
@@ -247,6 +278,32 @@ unsafe extern "system" {
     fn RegDeleteKeyW(key: isize, sub: *const u16) -> i32;
 }
 
+#[link(name = "kernel32")]
+unsafe extern "system" {
+    fn GetUserDefaultLocaleName(name: *mut u16, len: i32) -> i32;
+    fn GetSystemWindowsDirectoryW(buf: *mut u16, len: u32) -> u32;
+}
+
+#[link(name = "shell32")]
+unsafe extern "system" {
+    fn SHGetSpecialFolderPathW(hwnd: isize, buf: *mut u16, csidl: i32, create: i32) -> i32;
+}
+
+/// Full path to a system tool: a bare name would be looked up next to winkit.exe first, and an environment variable can be changed by the user.
+fn system(rel: &str) -> PathBuf {
+    let mut buf = [0u16; 260];
+    let n = unsafe { GetSystemWindowsDirectoryW(buf.as_mut_ptr(), buf.len() as u32) };
+    PathBuf::from(String::from_utf16_lossy(&buf[..n as usize])).join(rel)
+}
+
+fn program_files() -> R<PathBuf> {
+    let mut buf = [0u16; 260];
+    match unsafe { SHGetSpecialFolderPathW(0, buf.as_mut_ptr(), 0x26, 0) } {
+        0 => Err("no Program Files folder".into()),
+        _ => Ok(String::from_utf16_lossy(&buf).trim_end_matches('\0').into()),
+    }
+}
+
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain([0]).collect()
 }
@@ -352,35 +409,76 @@ fn exit_ok(code: i32) -> R<()> {
 fn signed_by(file: &Path, who: &str) -> R<()> {
     use std::os::windows::process::CommandExt;
     let path = file.display().to_string().replace('\'', "''");
-    let out = Command::new("powershell")
-        .args(["-NoProfile", "-Command", &format!("$s = Get-AuthenticodeSignature -LiteralPath '{path}'; \"$($s.Status)|$($s.SignerCertificate.Subject)\"")])
+    let out = Command::new(system(r"System32\WindowsPowerShell\v1.0\powershell.exe"))
+        .args(["-NoProfile", "-Command", &format!("$s = Get-AuthenticodeSignature -LiteralPath '{path}'; if ($s.SignerCertificate) {{ \"$($s.Status)|$($s.SignerCertificate.GetNameInfo('SimpleName', $false))\" }} else {{ $s.Status }}")])
+        .env("PSModulePath", system(r"System32\WindowsPowerShell\v1.0\Modules")) // system modules only: not the user's, not PowerShell 7's
         .creation_flags(0x0800_0000)
         .output()?;
     let s = String::from_utf8_lossy(&out.stdout);
     match s.trim().split_once('|') {
-        Some(("Valid", subject)) if subject.starts_with(who) => Ok(()),
+        Some(("Valid", name)) if name == who => Ok(()),
         _ => Err(format!("signature check failed: {}", s.trim()).into()),
     }
 }
 
-pub fn install(file: &Path, args: &[&str], user: bool, signer: &str) -> R<()> {
+/// Fresh folder only admins can write to, so nothing can swap a file between its signature check and its launch.
+pub fn stage() -> R<PathBuf> {
+    let root = program_files()?.join(r"WinKit\tmp");
+    for old in fs::read_dir(&root).into_iter().flatten().flatten() {
+        // another running copy may still use a recent one
+        if old.metadata().and_then(|m| m.modified()).is_ok_and(|t| t.elapsed().is_ok_and(|d| d > Duration::from_secs(86400))) {
+            let _ = fs::remove_dir_all(old.path());
+        }
+    }
+    let dir = root.join(std::process::id().to_string());
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir)?;
+    Ok(dir)
+}
+
+pub fn unstage(dir: &Path) {
+    let _ = fs::remove_dir_all(dir);
+    // these two only go when empty
+    let _ = dir.ancestors().skip(1).take(2).try_for_each(fs::remove_dir);
+}
+
+fn checked(file: &Path, signer: &str) -> R<PathBuf> {
     if is(file, "zip") {
         let dir = file.with_extension("");
         unpack(file, &dir)?;
         let exe = fs::read_dir(&dir)?.flatten().map(|e| e.path()).find(|p| is(p, "exe")).ok_or("no installer in archive")?;
-        return install(&exe, args, user, signer);
+        return checked(&exe, signer);
     }
     if !signer.is_empty() {
         signed_by(file, signer)?;
     }
+    Ok(file.to_path_buf())
+}
+
+pub fn portable(file: &Path, dest: &Path, signer: &str) -> R<()> {
+    if is(file, "exe") {
+        checked(file, signer)?;
+    }
+    unpack(file, dest)
+}
+
+pub fn install(file: &Path, args: &[&str], user: bool, signer: &str) -> R<()> {
+    let file = &checked(file, signer)?;
     if is(file, "msix") || is(file, "msixbundle") {
-        return run_user(&format!("powershell -NoProfile -Command \"Add-AppxPackage -Path '{}'\"", file.display()));
+        return run_user(&format!("powershell -NoProfile -Command \"Add-AppxPackage -Path '{}'\"", file.display().to_string().replace('\'', "''")));
     }
     if user {
         return run_user(&format!("\"{}\" {}", file.display(), args.join(" ")));
     }
     let st = if is(file, "msi") {
-        Command::new("msiexec").arg("/i").arg(file).args(["/qn", "/norestart"]).status()?
+        let run = || Command::new(system(r"System32\msiexec.exe")).arg("/i").arg(file).args(["/qn", "/norestart"]).status();
+        let (mut st, start) = (run()?, Instant::now());
+        // 1618: another installation is running
+        while st.code() == Some(1618) && start.elapsed() < Duration::from_secs(600) {
+            thread::sleep(Duration::from_secs(5));
+            st = run()?;
+        }
+        st
     } else {
         Command::new(file).args(args).status()?
     };
@@ -400,7 +498,9 @@ pub fn unpack(file: &Path, dest: &Path) -> R<()> {
 }
 
 fn user_script(cmd: &str, mark: &Path) -> String {
-    format!("@echo off\r\n{cmd}\r\n>\"{}\" echo %errorlevel%\r\n", mark.display())
+    // the file is utf-8, cmd reads it in the oem codepage until chcp
+    let esc = |s: &str| s.replace('%', "%%");
+    format!("@echo off\r\nchcp 65001 >nul\r\n{}\r\n>\"{}\" echo %errorlevel%\r\n", esc(cmd), esc(&mark.display().to_string()))
 }
 
 fn run_user(cmd: &str) -> R<()> {
@@ -409,7 +509,7 @@ fn run_user(cmd: &str) -> R<()> {
     let id = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
     let (bat, mark) = (dir.join(format!("u{id}.cmd")), dir.join(format!("u{id}.done")));
     fs::write(&bat, user_script(cmd, &mark))?;
-    Command::new("explorer.exe").arg(&bat).status()?;
+    Command::new(system("explorer.exe")).arg(&bat).status()?;
     let start = Instant::now();
     let code = loop {
         if let Some(c) = fs::read_to_string(&mark).ok().and_then(|s| s.trim().parse().ok()) {
@@ -489,11 +589,11 @@ mod tests {
     #[test]
     fn signature_check() {
         let ps = Path::new(r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe");
-        assert!(signed_by(ps, "CN=Microsoft Windows,").is_ok());
-        assert!(signed_by(ps, "CN=Wagnardsoft,").is_err());
+        assert!(signed_by(ps, "Microsoft Windows").is_ok());
+        assert!(signed_by(ps, "Wagnardsoft").is_err());
         let f = std::env::temp_dir().join("winkit_unsigned.exe");
         fs::write(&f, b"MZ").unwrap();
-        assert!(signed_by(&f, "CN=").is_err());
+        assert!(signed_by(&f, "").is_err());
         fs::remove_file(f).unwrap();
     }
 
@@ -517,7 +617,7 @@ mod tests {
 
     #[test]
     fn user_script_writes_exit_code() {
-        let dir = std::env::temp_dir().join("winkit-test");
+        let dir = std::env::temp_dir().join("winkit-тест 50%");
         fs::create_dir_all(&dir).unwrap();
         for (cmd, want) in [("ver >nul", "0"), ("cmd /c exit 7", "7")] {
             let (bat, mark) = (dir.join("t.cmd"), dir.join("t.done"));
@@ -571,6 +671,58 @@ mod tests {
                 r => bad.push(format!("{}: {:?}", a.name, r)),
             }
         }
+        assert!(bad.is_empty(), "{bad:#?}");
+    }
+
+    #[test]
+    fn system_paths() {
+        for p in [r"System32\WindowsPowerShell\v1.0\powershell.exe", r"System32\msiexec.exe", "explorer.exe"] {
+            assert!(system(p).is_absolute() && system(p).exists(), "{p}");
+        }
+        assert!(program_files().unwrap().is_dir());
+    }
+
+    #[test]
+    fn site_of() {
+        assert_eq!(site("https://us.download.nvidia.com/a/b.exe"), site("https://www.nvidia.com/en-us/"));
+        assert_ne!(site("https://nvidia.com.evil.org/b.exe"), site("https://www.nvidia.com/"));
+    }
+
+    /// Downloads the whole catalog (about 7 GB), checks signatures and unpacks portables. Installs nothing.
+    #[test]
+    #[ignore]
+    fn downloads_verify() {
+        let root = std::env::temp_dir().join("winkit-verify");
+        let jobs: Vec<(&App, bool)> = APPS.iter().filter(|a| !matches!(a.src, Src::Ext(_))).flat_map(|a| [(a, false), (a, true)]).filter(|(a, p)| !(if *p { a.port } else { a.inst }).is_empty()).collect();
+        let (next, bad) = (std::sync::atomic::AtomicUsize::new(0), std::sync::Mutex::new(vec![]));
+        let one = |i: usize, app: &App, port: bool| -> R<String> {
+            let dir = root.join(i.to_string());
+            fs::create_dir_all(&dir)?;
+            let rel = resolve(app)?;
+            let file = download(&if port { rel.port } else { rel.inst }.ok_or("no file")?, &dir, &|_, _| {})?;
+            if port {
+                portable(&file, &dir.join("out"), app.signer)?;
+                return Ok(format!("{} files", fs::read_dir(dir.join("out"))?.count()));
+            }
+            let exe = checked(&file, app.signer)?;
+            Ok(if app.signer.is_empty() { format!("not pinned, {}", signed_by(&exe, "").unwrap_err()) } else { "signature ok".into() })
+        };
+        thread::scope(|s| {
+            for _ in 0..6 {
+                s.spawn(|| {
+                    while let Some((i, &(app, port))) = Some(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)).and_then(|i| Some((i, jobs.get(i)?))) {
+                        let mode = if port { "port" } else { "inst" };
+                        match one(i, app, port) {
+                            Ok(s) => println!("{:<18} {mode} {s}", app.name),
+                            Err(e) => bad.lock().unwrap().push(format!("{} {mode}: {e}", app.name)),
+                        }
+                        let _ = fs::remove_dir_all(root.join(i.to_string()));
+                    }
+                });
+            }
+        });
+        let _ = fs::remove_dir_all(&root);
+        let bad = bad.into_inner().unwrap();
         assert!(bad.is_empty(), "{bad:#?}");
     }
 

@@ -3,6 +3,12 @@ name = "winkit"
 version = "0.1.0"
 edition = "2024"
 
+# no tests in the gui binary, and its admin manifest makes plain `cargo test` fail
+[[bin]]
+name = "winkit"
+path = "src/main.rs"
+test = false
+
 [dependencies]
 eframe = "0.37.0"
 native-tls = "0.2.18"

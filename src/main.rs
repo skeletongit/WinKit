@@ -8,6 +8,7 @@ use catalog::{APPS, Src};
 use eframe::egui::*;
 use std::{
     cell::Cell,
+    panic::{AssertUnwindSafe, catch_unwind},
     path::{Path, PathBuf},
     sync::{Arc, Mutex},
     thread,
@@ -153,10 +154,14 @@ impl Gui {
         }
         let (sh, dir, br) = (self.sh.clone(), PathBuf::from(self.dir.trim()), self.br);
         thread::spawn(move || {
+            let stage = core::stage().map_err(|e| format!("temp folder: {e}"));
             for (i, port) in jobs {
-                let tmp = std::env::temp_dir().join("winkit").join(i.to_string());
-                let r = job(&sh, &ctx, i, port, &dir, &tmp, br);
-                let _ = std::fs::remove_dir_all(&tmp);
+                let r = stage.clone().map_err(Into::into).and_then(|d| {
+                    let tmp = d.join(i.to_string());
+                    let r = catch_unwind(AssertUnwindSafe(|| job(&sh, &ctx, i, port, &dir, &tmp, br))).unwrap_or_else(|_| Err("internal error".into()));
+                    let _ = std::fs::remove_dir_all(&tmp);
+                    r
+                });
                 let mut s = sh.lock().unwrap();
                 let name = shown(i, br).0;
                 let (st, line) = match r {
@@ -168,6 +173,9 @@ impl Gui {
                 s.rows[i].st = st;
                 s.log.push(line);
                 ctx.request_repaint();
+            }
+            if let Ok(d) = &stage {
+                core::unstage(d);
             }
             sh.lock().unwrap().busy = false;
             ctx.request_repaint();
@@ -189,27 +197,31 @@ fn job(sh: &Sh, ctx: &Context, i: usize, port: bool, dir: &Path, tmp: &Path, br:
         return Err("portable dir must be a full path like C:\\Portable".into());
     }
     let cached = sh.lock().unwrap().rows[i].rel.clone();
-    let rel = match cached {
-        Some(Ok(r)) if !matches!(APPS[i].src, Src::Tpu(_)) => r,
-        _ => {
-            set("resolve".into());
-            core::resolve(&APPS[i])?
-        }
-    };
-    let url = if port { rel.port } else { rel.inst }.ok_or("no file for this mode")?;
     std::fs::create_dir_all(tmp)?;
-    let last = Cell::new(u64::MAX);
-    let file = core::download(&url, tmp, &|d, t| {
-        let p = if t > 0 { d * 100 / t } else { d >> 20 };
-        if p != last.replace(p) {
-            set(if t > 0 { format!("{p}%") } else { format!("{p} MB") });
-        }
-    })?;
+    let fetch = |rel: core::Rel| {
+        let url = if port { rel.port } else { rel.inst }.ok_or("no file for this mode")?;
+        let last = Cell::new(u64::MAX);
+        core::download(&url, tmp, &|d, t| {
+            let p = if t > 0 { d * 100 / t } else { d >> 20 };
+            if p != last.replace(p) {
+                set(if t > 0 { format!("{p}%") } else { format!("{p} MB") });
+            }
+        })
+    };
+    let fresh = || {
+        set("resolve".into());
+        fetch(core::resolve(&APPS[i])?)
+    };
+    // a link found at startup may have expired since
+    let file = match cached {
+        Some(Ok(r)) if !matches!(APPS[i].src, Src::Tpu(_)) => fetch(r).or_else(|_| fresh()),
+        _ => fresh().or_else(|_| fresh()),
+    }?;
     set(if port { "unpack" } else { "install" }.into());
     let a = &APPS[i];
     match a.hook {
         Some(h) => h(&file),
-        None if port => core::unpack(&file, &dir.join(a.name.trim_start_matches("└ "))),
+        None if port => core::portable(&file, &dir.join(a.name.trim_start_matches("└ ")), a.signer),
         None => core::install(&file, a.args, a.user, a.signer),
     }
 }
