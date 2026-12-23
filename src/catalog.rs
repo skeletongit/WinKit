@@ -1,4 +1,4 @@
-use crate::core::{R, spicetify};
+use crate::core::{R, bare, glob, spicetify};
 use std::path::Path;
 
 pub enum Src {
@@ -75,6 +75,10 @@ pub const APPS: &[App] = &[
     app("Firefox", "browser", Src::Firefox, "*.exe", "", NSIS).signed("Mozilla Corporation"),
     gh("Brave", "browser", "brave/brave-browser", "BraveBrowserStandaloneSilentSetup.exe", "brave-v*-win32-x64.zip", NONE).signed("Brave Software, Inc."),
     gh("Helium", "browser", "imputnet/helium-windows", "helium_*_x64-installer.exe", "helium_*_x64-windows.zip", NSIS).signed("imput LLC"),
+    gh("Zen Browser", "browser", "zen-browser/desktop", "zen.installer.exe", "", NSIS).signed("Open Source Developer Oscar Gonzalez Moreno"),
+    page("LibreWolf", "browser", "https://librewolf.net/installation/windows/", "librewolf-*-windows-x86_64-setup.exe", "librewolf-*-windows-x86_64-portable.zip", NSIS),
+    page("Vivaldi", "browser", "https://vivaldi.com/download/", "vivaldi.*.x64.exe", "", &["--vivaldi-silent", "--do-not-launch-chrome", "--system-level"]).signed("Vivaldi Technologies AS"),
+    page("Tor Browser", "browser", "https://aus1.torproject.org/torbrowser/update_3/release/download-windows-x86_64.json", "tor-browser-windows-x86_64-portable-*.exe", "", NSIS).user().signed("THE TOR PROJECT, INC."),
     gh("Telegram", "chat", "telegramdesktop/tdesktop", "td-setup-win-x64-*.exe", "td-portable-win-x64-*.zip", INNO).signed("Telegram FZ-LLC"),
     gh("freshGram", "chat", "Snowy-Fluffy/freshGram", "", "freshgram-windows-portable.zip", NONE),
     url("Discord", "chat", "https://discord.com/api/downloads/distributions/app/installers/latest?channel=stable&platform=win&arch=x64", "", &["-s"]).signed("Discord Inc."),
@@ -82,6 +86,7 @@ pub const APPS: &[App] = &[
     gh("LocalSend", "chat", "localsend/localsend", "localsend-*-windows-x86-64.exe !cli", "localsend-*-windows-x86-64.zip", INNO).signed("Tien Do Nam"),
     url("AnyDesk", "chat", "", "https://download.anydesk.com/AnyDesk.exe", NONE).signed("AnyDesk Software GmbH"),
     gh("RustDesk", "chat", "rustdesk/rustdesk", "rustdesk-*-x86_64.msi", "rustdesk-*-x86_64.exe", NONE).signed("Purslane"),
+    page("TeamSpeak", "chat", "https://teamspeak.com/en/downloads/", "*/client/*/teamspeak-client.msi", "", NONE).signed("TeamSpeak Systems GmbH"),
     url("Spotify", "media", "https://download.scdn.co/SpotifySetup.exe", "", &["/silent"]).user().signed("Spotify AB"),
     gh("└ Spicetify", "media", "spicetify/cli", "spicetify-*-windows-x64.zip", "", NONE).hook(spicetify),
     gh("SoundCloud RPC", "media", "richardhbtz/soundcloud-rpc", "soundcloud-*-installer-win.exe", "", NSIS),
@@ -97,6 +102,9 @@ pub const APPS: &[App] = &[
     gh("HandBrake", "media", "HandBrake/HandBrake", "handbrake-*-x86_64-win_gui.exe", "handbrake-*-x86_64-win_gui.zip", NSIS).signed("Open Source Developer Scott Rae"),
     gh("ImageGlass", "media", "d2phap/ImageGlass", "imageglass_*_win-x64.msi", "imageglass_*_win-x64.zip", NONE).signed("Duong Dieu Phap"),
     gh("qBittorrent", "media", "qbittorrent/qBittorrent", "qbittorrent_*_x64_setup.exe !lt12", "", NSIS),
+    gh("Audacity", "media", "audacity/audacity", "audacity-win-*-x86_64.msi", "", NONE).signed("MUSECY SM LTD"),
+    page("GIMP", "media", "https://www.gimp.org/downloads/", "gimp-*-setup.exe", "", &["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/ALLUSERS"]).signed("Jernej Simončič"),
+    page("Krita", "media", "https://krita.org/en/download/", "krita-x64-*-setup.exe", "", NSIS).signed("K Desktop Environment e.V."),
     gh("7-Zip", "tools", "ip7z/7zip", "7z*-x64.exe", "", NSIS),
     page("Everything", "tools", "https://www.voidtools.com/downloads/", "everything-*.x64-setup.exe !a.x64 !b.x64", "everything-*.x64.zip !a.x64 !b.x64", NSIS).signed("voidtools PTY LTD"),
     gh("Notepad++", "tools", "notepad-plus-plus/notepad-plus-plus", "npp.*.installer.x64.exe", "npp.*.portable.x64.zip", NSIS).signed("NOTEPAD++"),
@@ -108,7 +116,9 @@ pub const APPS: &[App] = &[
     gh("PowerToys", "tools", "microsoft/PowerToys", "powertoyssetup-*-x64.exe", "", &["/quiet", "/norestart"]).signed("Microsoft Corporation"),
     url("Bitwarden", "tools", "https://bitwarden.com/download/?app=desktop&platform=windows", "https://bitwarden.com/download/?app=desktop&platform=windows&variant=portable", &["/S", "/currentuser"]).user().signed("Bitwarden Inc."),
     gh("Obsidian", "tools", "obsidianmd/obsidian-releases", "obsidian-*.exe", "", &["/S", "/currentuser"]).user(),
+    page("SumatraPDF", "tools", "https://www.sumatrapdfreader.org/download-free-pdf-viewer", "sumatrapdf-*-64-install.exe", "sumatrapdf-*-64.zip", &["-install", "-all-users", "-s"]).signed("Krzysztof Kowalczyk"),
     gh("Git", "dev", "git-for-windows/git", "git-*-64-bit.exe", "mingit-*-64-bit.zip", INNO).signed("Johannes Schindelin"),
+    gh("GitHub CLI", "dev", "cli/cli", "gh_*_windows_amd64.msi", "gh_*_windows_amd64.zip", NONE).signed("GitHub, Inc."),
     gh("Windows Terminal", "dev", "microsoft/terminal", "", "microsoft.windowsterminal_*_x64.zip", NONE),
     page("NVIDIA App", "hw", "https://www.nvidia.com/en-us/software/nvidia-app/", "nvidia_app_v*_x64.exe", "", &["-s", "-noreboot", "-noeula", "-nofinish", "-nosplash"]).signed("NVIDIA Corporation"),
     page("AMD Adrenalin", "hw", "https://www.amd.com/en/support/download/drivers.html", "amd-software-adrenalin-edition-*-minimalsetup-*_web.exe", "", NONE).signed("Advanced Micro Devices"),
@@ -122,12 +132,14 @@ pub const APPS: &[App] = &[
     page("NGENUITY Legacy", "hw", "https://hyperx.com/pages/ngenuity", "*/ngenuity_installer/hyperx_ngenuity_installer_*.exe", "", NONE).signed("HP Inc."),
     gh("Battery Monitor", "hw", "ferloom/Wireless-Device-Battery-Monitor", "batteryhub-taskbar-setup-*.exe", "", NSIS),
     url("Steam", "games", "https://cdn.akamai.steamstatic.com/client/installer/SteamSetup.exe", "", NSIS).signed("Valve Corp."),
-    url("Epic Games", "games", "https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncherInstaller.msi", "", NONE).signed("Epic Games Inc."),
+    url("Epic Games", "games", "https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncherSetup-x86_64.exe", "", &["--silent", "--skip-autolaunch"]).user().signed("Epic Games Inc."),
     gh("Prism Launcher", "games", "PrismLauncher/PrismLauncher", "prismlauncher-windows-msvc-setup-*.exe", "prismlauncher-windows-msvc-portable-*.zip", NSIS),
     gh("Modrinth App", "games", "modrinth/code", "modrinth.app_*_x64-setup.exe", "", NSIS).signed("Rinth, Inc."),
     gh("16Launcher", "games", "launcherdev11/rust-launcher", "16launcher_*_x64-setup.exe", "", NSIS),
-    app("Lunar Client", "games", Src::Yml("https://launcherupdates.lunarclientcdn.com/"), "*.exe", "", NSIS).signed("Moonsworth, LLC"),
-    url("VC++ Redist", "system", "https://aka.ms/vs/17/release/vc_redist.x64.exe", "", &["/install", "/quiet", "/norestart"]).signed("Microsoft Corporation"),
+    app("Lunar Client", "games", Src::Yml("https://launcherupdates.lunarclientcdn.com/latest-ow.yml"), "*.exe", "", NSIS).signed("Moonsworth, LLC"),
+    url("Roblox", "games", "https://www.roblox.com/download/client?os=win", "", &["-install", "-silent"]).user().signed("Roblox Corporation"),
+    url("VC++ Redist", "system", "https://aka.ms/vc14/vc_redist.x64.exe", "", &["/install", "/quiet", "/norestart"]).signed("Microsoft Corporation"),
+    url("VC++ Redist x86", "system", "https://aka.ms/vc14/vc_redist.x86.exe", "", &["/install", "/quiet", "/norestart"]).signed("Microsoft Corporation"),
     gh("System Informer", "system", "winsiderss/systeminformer", "systeminformer-*-release-setup.exe", "systeminformer-*-bin.zip", &["-silent"]).signed("Winsider Seminars & Solutions Inc."),
     url("Process Lasso", "system", "https://dl.bitsum.com/files/processlassosetup64.exe", "", NSIS).signed("Bitsum Technologies (Bitsum LLC)"),
     gh("BCUninstaller", "system", "BCUninstaller/Bulk-Crap-Uninstaller", "bcuninstaller_*_setup.exe", "", INNO),
@@ -141,6 +153,7 @@ pub const APPS: &[App] = &[
     gh("zapret", "net", "Flowseal/zapret-discord-youtube", "", "zapret-discord-youtube-*.zip", NONE),
     gh("Happ", "net", "Happ-proxy/happ-desktop", "setup-happ.x64.exe", "", INNO).signed("Flyfrog LLC"),
     gh("AmneziaVPN", "net", "amnezia-vpn/amnezia-client", "amneziavpn_*_windows_x64.exe", "", &["install", "--confirm-command", "--accept-messages"]).signed("Privacy Technologies OÜ"),
+    url("Cloudflare WARP", "net", "https://downloads.cloudflareclient.com/v1/download/windows/ga", "", NONE).signed("Cloudflare, Inc."),
     gh("INCY", "net", "INCY-DEV/incy-platforms", "incy-windows-setup.exe", "incy-windows-portable.zip", INNO).user(),
     page("CRU", "hw", "https://www.monitortests.com/forum/Thread-Custom-Resolution-Utility-CRU", "", "*/download/cru/cru-*.zip !src", NONE),
     gh("Profile Inspector", "hw", "Orbmu2k/nvidiaProfileInspector", "", "nvidiaprofileinspector.zip", NONE),
@@ -177,6 +190,71 @@ const fn ext(name: &'static str, id: &'static str) -> App {
 }
 
 impl App {
+    /// Folder inside the portable dir.
+    pub fn folder(&self) -> &'static str {
+        self.name.trim_start_matches("└ ")
+    }
+
+    /// Whether `entry` from the Windows list of installed programs is this app.
+    pub fn is(&self, entry: &str) -> bool {
+        // the old client, it lives next to version 6
+        if entry.starts_with("TeamSpeak 3") {
+            return false;
+        }
+        let names: &[&str] = match self.name {
+            "Firefox" => &["Mozilla Firefox"],
+            "Telegram" => &["Telegram Desktop"],
+            "SoundCloud RPC" => &["SoundCloud"],
+            "VLC" => &["VLC media player"],
+            "Windows Terminal" => &["Microsoft.WindowsTerminal_*"],
+            "AMD Adrenalin" => &["AMD Software"],
+            "DDU" => &["Display Driver Uninstaller"],
+            "CPU-Z" => &["CPUID CPU-Z"],
+            "HWMonitor" => &["CPUID HWMonitor"],
+            "NGENUITY" => &["HyperX NGENUITY"],
+            "Battery Monitor" => &["BatteryHub Taskbar"],
+            "Epic Games" => &["Epic Games Launcher"],
+            "Lunar Client" => &["Lunar Client", "Uninstall Lunar Client"],
+            "VC++ Redist" => &["Microsoft Visual C++ v14 Redistributable (x64)*", "Microsoft Visual C++ 2015-2022 Redistributable (x64)*"],
+            "VC++ Redist x86" => &["Microsoft Visual C++ v14 Redistributable (x86)*", "Microsoft Visual C++ 2015-2022 Redistributable (x86)*"],
+            "Roblox" => &["Roblox Player*"],
+            "Cloudflare WARP" => &["Cloudflare One Client", "Cloudflare WARP"],
+            ".NET Desktop 8" => &["Microsoft Windows Desktop Runtime - 8.*(x64)*"],
+            ".NET Desktop 10" => &["Microsoft Windows Desktop Runtime - 10.*(x64)*"],
+            "TranslucentTB" => &["28017CharlesMilette.TranslucentTB_*"],
+            "Happ" => &["Happ - Proxy Utility"],
+            "HWiNFO" => &["HWiNFO*"],
+            "Python" => &["Python 3.*(64-bit)"],
+            "Java 21" => &["Eclipse Temurin JDK with Hotspot 21.*(x64)"],
+            "Rust" => &["Rustup*"],
+            "VS Code" => &["Microsoft Visual Studio Code"],
+            "ChatGPT" => &["OpenAI.Codex_*"],
+            "Claude" => &["Claude", "Claude_*"],
+            _ => &[self.name],
+        };
+        names.iter().any(|n| if n.contains('*') { glob(n, entry) } else { bare(entry).eq_ignore_ascii_case(n) })
+    }
+
+    /// Page to open in the browser when the site refuses to give the file to a program.
+    pub fn manual(&self) -> Option<&'static str> {
+        match self.src {
+            Src::Page(url) if self.name == "TeamSpeak" => Some(url),
+            _ => None,
+        }
+    }
+
+    /// Page that names the version, and the text right before it, for apps whose file does not tell it.
+    pub fn ver_page(&self) -> Option<(&'static str, &'static str)> {
+        Some(match self.name {
+            // only a version that most users already get: that is the one in the installer
+            "Google Chrome" => ("https://versionhistory.googleapis.com/v1/chrome/platforms/win64/channels/stable/versions/all/releases?filter=endtime=none,fraction%3E=0.5", "\"version\": \""),
+            "Roblox" => ("https://clientsettingscdn.roblox.com/v2/client-version/WindowsPlayer", "\"version\":\""),
+            "Rust" => ("https://static.rust-lang.org/rustup/release-stable.toml", "\nversion = '"),
+            "Autoruns" => ("https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns", "Autoruns v"),
+            _ => return None,
+        })
+    }
+
     pub fn gecko(&self) -> Option<(&'static str, &'static str)> {
         Some(match self.name {
             "Dark Reader" => ("darkreader", "addon@darkreader.org"),
@@ -245,6 +323,19 @@ impl App {
             "16Launcher" => "Minecraft launcher with a mod manager",
             "Lunar Client" => "Minecraft PvP client with an FPS boost",
             "VC++ Redist" => "libraries that many games and programs need to run",
+            "VC++ Redist x86" => "the same libraries for 32-bit games and programs",
+            "Zen Browser" => "Firefox-based browser with vertical tabs and workspaces",
+            "LibreWolf" => "Firefox with privacy settings on and telemetry off",
+            "Vivaldi" => "Chromium browser with lots of settings",
+            "Tor Browser" => "anonymous browser over the Tor network, installs to the desktop",
+            "TeamSpeak" => "voice chat on your own or public servers, version 6 beta",
+            "Audacity" => "audio editor and recorder",
+            "GIMP" => "image editor",
+            "Krita" => "drawing and painting",
+            "SumatraPDF" => "fast PDF and e-book reader",
+            "GitHub CLI" => "GitHub from the command line",
+            "Roblox" => "game platform",
+            "Cloudflare WARP" => "free VPN that hides traffic from the provider",
             "System Informer" => "advanced task manager",
             "Process Lasso" => "controls process priorities and CPU cores",
             "BCUninstaller" => "bulk uninstaller that also removes leftovers",

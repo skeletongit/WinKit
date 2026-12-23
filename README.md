@@ -21,22 +21,24 @@ Tick the boxes, hit `install`, go make some tea.
 | **Always up to date** | No versions are hardcoded: WinKit looks up the latest ones at startup |
 | **Portable** | Many programs can simply be unpacked into a folder of your choice |
 | **Extensions** | Adds extensions to Chrome, Brave, Helium and Firefox |
-| **Signature check** | The publisher of 62 programs is verified before anything runs |
+| **Signature check** | The publisher of 74 programs is verified before anything runs |
+| **Installed mark** | Programs you already have are marked `installed` |
+| **Updates itself** | When a new version is out, an `[ update ]` button appears at the top |
 | **Single file** | About 15 MB, WinKit itself needs no installation |
 
 ## Usage
 
-1. Download `WinKit.zip` from [Releases](../../releases) and unpack it, or [build it yourself](#build).
+1. Download `WinKit.exe` from [Releases](../../releases) or [build it yourself](#build).
 2. Run `WinKit.exe` and allow administrator access, which is required to install programs.
 3. Tick what you need. `inst` installs the program, `port` unpacks it into `portable dir`.
-4. Click `[ install ]` and watch the `status` column.
+4. Click `[ install ]` and watch the `status` column. Whatever fails stays ticked, so another click retries it.
 
 ## Catalog
 
-89 programs and 10 browser extensions. "Yes" under Signature means the publisher is verified before the file is used.
+102 programs and 10 browser extensions. "Yes" under Signature means the publisher is verified before the file is used.
 
 <details>
-<summary><b>Browsers</b> (4)</summary>
+<summary><b>Browsers</b> (8)</summary>
 <br>
 
 | Program | What it is | Install | Portable | Signature |
@@ -45,11 +47,15 @@ Tick the boxes, hit `install`, go make some tea.
 | **Firefox** | Mozilla's web browser | yes |  | yes |
 | **Google Chrome** | Google's web browser | yes |  | yes |
 | **Helium** | Lightweight private Chromium browser with uBlock built in | yes | yes | yes |
+| **LibreWolf** | Firefox with privacy settings on and telemetry off | yes | yes |  |
+| **Tor Browser** | Anonymous browser over the Tor network, installs to the desktop | yes |  | yes |
+| **Vivaldi** | Chromium browser with lots of settings | yes |  | yes |
+| **Zen Browser** | Firefox-based browser with vertical tabs and workspaces | yes |  | yes |
 
 </details>
 
 <details>
-<summary><b>Chat and remote access</b> (7)</summary>
+<summary><b>Chat and remote access</b> (8)</summary>
 <br>
 
 | Program | What it is | Install | Portable | Signature |
@@ -59,22 +65,26 @@ Tick the boxes, hit `install`, go make some tea.
 | **freshGram** | Telegram fork with customization and plugins |  | yes |  |
 | **LocalSend** | Sends files between devices over the local network | yes | yes | yes |
 | **RustDesk** | Open-source remote desktop access | yes | yes | yes |
+| **TeamSpeak** | Voice chat on your own or public servers, version 6 beta | yes |  | yes |
 | **Telegram** | Messenger | yes | yes | yes |
 | **Vencord** | Discord mod with plugins and themes | yes |  |  |
 
 </details>
 
 <details>
-<summary><b>Media</b> (16)</summary>
+<summary><b>Media</b> (19)</summary>
 <br>
 
 | Program | What it is | Install | Portable | Signature |
 |:--|:--|:-:|:-:|:-:|
+| **Audacity** | Audio editor and recorder | yes |  | yes |
 | **Equalizer APO** | System-wide audio equalizer | yes |  |  |
 | **foobar2000** | Lightweight audio player | yes |  | yes |
+| **GIMP** | Image editor | yes |  | yes |
 | **grab.** | Music player from Telegram with search and shared listening | yes |  |  |
 | **HandBrake** | Video converter and compressor, needs .NET Desktop 10 | yes | yes | yes |
 | **ImageGlass** | Image viewer | yes | yes | yes |
+| **Krita** | Drawing and painting | yes |  | yes |
 | **LosslessCut** | Fast video trimming without re-encoding |  | yes |  |
 | **OBS Studio** | Screen recording and live streaming | yes | yes | yes |
 | **Peace** | Friendly interface for Equalizer APO, its installer asks for settings | yes |  | yes |
@@ -90,7 +100,7 @@ Tick the boxes, hit `install`, go make some tea.
 </details>
 
 <details>
-<summary><b>Utilities</b> (12)</summary>
+<summary><b>Utilities</b> (13)</summary>
 <br>
 
 | Program | What it is | Install | Portable | Signature |
@@ -104,6 +114,7 @@ Tick the boxes, hit `install`, go make some tea.
 | **Obsidian** | Notes stored as Markdown files | yes |  |  |
 | **PowerToys** | Microsoft's set of Windows utilities | yes |  | yes |
 | **Rufus** | Creates bootable USB drives |  | yes | yes |
+| **SumatraPDF** | Fast PDF and e-book reader | yes | yes | yes |
 | **TranslucentTB** | Transparent taskbar | yes | yes | yes |
 | **Ventoy** | Multiboot USB drive: copy ISO files and boot |  | yes |  |
 | **WizTree** | Shows what takes up disk space | yes | yes | yes |
@@ -111,12 +122,13 @@ Tick the boxes, hit `install`, go make some tea.
 </details>
 
 <details>
-<summary><b>Development</b> (8)</summary>
+<summary><b>Development</b> (9)</summary>
 <br>
 
 | Program | What it is | Install | Portable | Signature |
 |:--|:--|:-:|:-:|:-:|
 | **Git** | Version control system | yes | yes | yes |
+| **GitHub CLI** | GitHub from the command line | yes | yes | yes |
 | **GitHub Desktop** | Git with a proper interface | yes |  | yes |
 | **Java 21** | Java for Minecraft mods, servers and other programs, Eclipse Temurin JDK | yes | yes | yes |
 | **Node.js** | JavaScript outside the browser, latest LTS release | yes | yes | yes |
@@ -153,7 +165,7 @@ Tick the boxes, hit `install`, go make some tea.
 </details>
 
 <details>
-<summary><b>Games</b> (8)</summary>
+<summary><b>Games</b> (9)</summary>
 <br>
 
 | Program | What it is | Install | Portable | Signature |
@@ -165,12 +177,13 @@ Tick the boxes, hit `install`, go make some tea.
 | **Modrinth App** | Minecraft launcher with mods from Modrinth | yes |  | yes |
 | **OpenAugustus+** | Minecraft 1.8.9 client, started with a .bat loader |  | yes |  |
 | **Prism Launcher** | Minecraft launcher with multiple instances | yes | yes |  |
+| **Roblox** | Game platform | yes |  | yes |
 | **Steam** | Game store and launcher | yes |  | yes |
 
 </details>
 
 <details>
-<summary><b>System</b> (9)</summary>
+<summary><b>System</b> (10)</summary>
 <br>
 
 | Program | What it is | Install | Portable | Signature |
@@ -184,16 +197,18 @@ Tick the boxes, hit `install`, go make some tea.
 | **System Informer** | Advanced task manager | yes | yes | yes |
 | **TaskSlinger** | Task Manager replacement |  | yes |  |
 | **VC++ Redist** | Libraries that many games and programs need to run | yes |  | yes |
+| **VC++ Redist x86** | The same libraries for 32-bit games and programs | yes |  | yes |
 
 </details>
 
 <details>
-<summary><b>Network</b> (4)</summary>
+<summary><b>Network</b> (5)</summary>
 <br>
 
 | Program | What it is | Install | Portable | Signature |
 |:--|:--|:-:|:-:|:-:|
 | **AmneziaVPN** | VPN client that can set up your own server | yes |  | yes |
+| **Cloudflare WARP** | Free VPN that hides traffic from the provider | yes |  | yes |
 | **Happ** | VPN client for subscriptions and vless, vmess and other keys | yes |  | yes |
 | **INCY** | Xray proxy client for vless, vmess and other keys, early version | yes | yes |  |
 | **zapret** | Unblocks Discord and YouTube without a VPN, run general.bat as administrator |  | yes |  |
@@ -239,6 +254,7 @@ Tick the boxes, hit `install`, go make some tea.
 - **Signatures.** If the publisher does not match, the installer will not run. Signatures inside portable archives are not checked.
 - **HTTPS only.** Nothing is downloaded over an unencrypted connection.
 - **Tamper protection.** Installers are kept in a folder only administrators can write to and are deleted afterwards.
+- **Updates.** WinKit replaces itself only after you click `[ update ]` and only if the file matches the checksum GitHub shows for it.
 
 Programs without a "yes" under Signature are either not signed by their authors or not verified yet. All programs belong to their respective developers. WinKit only downloads and runs them.
 
@@ -270,7 +286,7 @@ cargo test -- --ignored --skip downloads_verify
 cargo test downloads_verify -- --ignored --nocapture
 ```
 
-The first command checks the logic. The second looks up every program online and opens its links. The third downloads the whole catalog (about 7 GB), verifies signatures, unpacks the portable versions and cleans up after itself. None of them install anything.
+The first command checks the logic. The second looks up every program online, opens its links and compares versions with winget; GitHub also runs it every week. The third downloads the whole catalog (about 7 GB), verifies signatures, unpacks the portable versions and cleans up after itself; set `WINKIT_ONLY` to a comma-separated list of names to check only those. None of them install anything.
 
 </details>
 

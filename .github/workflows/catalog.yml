@@ -1,0 +1,26 @@
+name: catalog
+
+# weekly: does every program still resolve, download and keep up with winget
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: cargo test --locked --no-run
+      # one at a time with pauses: GitHub refuses when asked too often
+      - shell: bash
+        run: |
+          bad=0
+          for t in catalog_resolves downloads_start not_behind_winget release_checksum; do
+            cargo test --locked -- --ignored "$t" || bad=1
+            sleep 120
+          done
+          exit $bad

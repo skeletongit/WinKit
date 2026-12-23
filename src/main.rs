@@ -12,6 +12,7 @@ use std::{
     path::{Path, PathBuf},
     sync::{Arc, Mutex},
     thread,
+    time::{Duration, Instant},
 };
 
 const BG: Color32 = Color32::from_rgb(12, 12, 12);
@@ -44,6 +45,26 @@ struct Shared {
     rows: Vec<Row>,
     log: Vec<(String, Color32)>,
     busy: bool,
+    /// Current job and how many there are, 0 of 0 while winkit updates itself.
+    step: (usize, usize),
+    /// Bytes per second, 0 when nothing is downloading.
+    speed: u64,
+    /// Rows that have just succeeded and should be unticked.
+    fresh: Vec<usize>,
+    have: Vec<bool>,
+    update: Option<core::Update>,
+    /// Version of uBlock Origin, which Firefox gets instead of Ghostery.
+    ublock: Option<String>,
+}
+
+impl Shared {
+    fn progress(&self) -> String {
+        let step = match self.step {
+            (_, 0) => "updating".to_string(),
+            (i, n) => format!("{i}/{n}"),
+        };
+        if self.speed > 0 { format!("{step}  {:.1} MB/s", self.speed as f64 / 1048576.0) } else { step }
+    }
 }
 
 type Sh = Arc<Mutex<Shared>>;
@@ -56,7 +77,13 @@ struct Gui {
     cat: &'static str,
     dir: String,
     br: [bool; 4],
+    /// The user tried to close the window during an installation.
+    leave: bool,
+    quit: bool,
 }
+
+/// Pauses in seconds before each lookup: GitHub refuses for a while when asked too often.
+const RETRY: [u64; 3] = [0, 20, 60];
 
 const BROWSERS: [&str; 4] = ["chrome", "brave", "helium", "firefox"];
 
@@ -102,6 +129,7 @@ fn style(ctx: &Context) {
         s.interaction.tooltip_delay = 1.0;
         s.visuals.window_stroke = Stroke::new(1.0, LINE);
         s.visuals.window_corner_radius = CornerRadius::ZERO;
+        s.visuals.menu_corner_radius = CornerRadius::ZERO;
         s.visuals.popup_shadow = Default::default();
         let v = &mut s.visuals;
         v.panel_fill = BG;
@@ -123,13 +151,33 @@ fn style(ctx: &Context) {
 impl Gui {
     fn new(ctx: &Context) -> Self {
         style(ctx);
-        let sh: Sh = Arc::new(Mutex::new(Shared { rows: APPS.iter().map(|_| Row::default()).collect(), ..Default::default() }));
+        let dir = r"C:\Portable";
+        let sh: Sh = Arc::new(Mutex::new(Shared { rows: APPS.iter().map(|_| Row::default()).collect(), have: core::installed(Path::new(dir)), ..Default::default() }));
+        {
+            let (sh, ctx) = (sh.clone(), ctx.clone());
+            thread::spawn(move || {
+                core::cleanup();
+                for wait in RETRY {
+                    thread::sleep(Duration::from_secs(wait));
+                    if let Ok(u) = core::newer() {
+                        sh.lock().unwrap().update = u;
+                        ctx.request_repaint();
+                        break;
+                    }
+                }
+            });
+        }
         for i in 0..APPS.len() {
             let (sh, ctx) = (sh.clone(), ctx.clone());
             thread::spawn(move || {
-                let r = core::resolve(&APPS[i]).map_err(|e| e.to_string());
-                sh.lock().unwrap().rows[i].rel = Some(r);
-                ctx.request_repaint();
+                for (n, wait) in RETRY.into_iter().enumerate() {
+                    thread::sleep(Duration::from_secs(wait));
+                    let done = look_up(&sh, i, n + 1 == RETRY.len());
+                    ctx.request_repaint();
+                    if done {
+                        break;
+                    }
+                }
             });
         }
         Self {
@@ -138,35 +186,47 @@ impl Gui {
             port: APPS.iter().map(|a| a.inst.is_empty()).collect(),
             q: String::new(),
             cat: "all",
-            dir: r"C:\Portable".into(),
+            dir: dir.into(),
             br: detect(),
+            leave: false,
+            quit: false,
         }
     }
 
     fn start(&mut self, ctx: Context, del: bool) {
-        let jobs: Vec<(usize, bool)> = (0..APPS.len()).filter(|&i| self.sel[i] && (!del || APPS[i].cat == "ext")).map(|i| (i, del || self.port[i])).collect();
-        {
+        let jobs: Vec<(usize, bool)> = {
             let mut s = self.sh.lock().unwrap();
             s.busy = true;
+            let picked = (0..APPS.len()).filter(|&i| self.sel[i] && (!del || APPS[i].cat == "ext"));
+            let jobs: Vec<_> = picked.map(|i| (i, del || portable(&s.rows[i], self.port[i]))).collect();
             for &(i, _) in &jobs {
                 s.rows[i].st = St::Busy("queued".into());
             }
-        }
+            s.step = (0, jobs.len());
+            jobs
+        };
         let (sh, dir, br) = (self.sh.clone(), PathBuf::from(self.dir.trim()), self.br);
         thread::spawn(move || {
             let stage = core::stage().map_err(|e| format!("temp folder: {e}"));
-            for (i, port) in jobs {
+            let total = jobs.len();
+            for (k, (i, port)) in jobs.into_iter().enumerate() {
+                sh.lock().unwrap().step = (k + 1, total);
                 let r = stage.clone().map_err(Into::into).and_then(|d| {
                     let tmp = d.join(i.to_string());
                     let r = catch_unwind(AssertUnwindSafe(|| job(&sh, &ctx, i, port, &dir, &tmp, br))).unwrap_or_else(|_| Err("internal error".into()));
                     let _ = std::fs::remove_dir_all(&tmp);
                     r
                 });
+                let have = core::installed(&dir);
                 let mut s = sh.lock().unwrap();
+                s.have = have;
+                if r.is_ok() {
+                    s.fresh.push(i);
+                }
                 let name = shown(i, br).0;
                 let (st, line) = match r {
                     Ok(()) if matches!(APPS[i].src, Src::Ext(_)) => (St::Done, (format!("{name}: {}", if port { "removed (restart browser)" } else if br[2] && APPS[i].name != "Ghostery" { "added, restart helium and enable it in chrome://extensions" } else { "added (restart browser)" }), DIM)),
-                    Ok(()) if port => (St::Done, (format!("{name}: unpacked to {}", dir.join(name.trim_start_matches("└ ")).display()), DIM)),
+                    Ok(()) if port => (St::Done, (format!("{name}: unpacked to {}", dir.join(APPS[i].folder()).display()), DIM)),
                     Ok(()) => (St::Done, (format!("{name}: installed"), DIM)),
                     Err(e) => (St::Fail(e.to_string()), (format!("{name}: {e}"), ERR)),
                 };
@@ -180,6 +240,80 @@ impl Gui {
             sh.lock().unwrap().busy = false;
             ctx.request_repaint();
         });
+    }
+
+    fn update(&self, ctx: Context, u: core::Update) {
+        {
+            let mut s = self.sh.lock().unwrap();
+            s.busy = true;
+            s.step = (0, 0);
+        }
+        let sh = self.sh.clone();
+        thread::spawn(move || {
+            let meter = meter(&sh, &ctx);
+            let r = catch_unwind(AssertUnwindSafe(|| core::update(&u, &|d, _| meter(d)))).unwrap_or_else(|_| Err("internal error".into()));
+            if r.is_ok() {
+                // the new version is already starting
+                std::process::exit(0);
+            }
+            let mut s = sh.lock().unwrap();
+            s.log.extend(r.err().map(|e| (format!("update: {e}"), ERR)));
+            s.speed = 0;
+            s.busy = false;
+            ctx.request_repaint();
+        });
+    }
+}
+
+/// Fills in the links and the version of a row. Shows a failure only on the last try.
+fn look_up(sh: &Sh, i: usize, last: bool) -> bool {
+    let known = sh.lock().unwrap().rows[i].rel.clone();
+    let rel = match known {
+        Some(Ok(r)) => r,
+        _ => match core::resolve(&APPS[i]) {
+            Ok(r) => r,
+            Err(e) if last => {
+                sh.lock().unwrap().rows[i].rel = Some(Err(e.to_string()));
+                return true;
+            }
+            Err(_) => return false,
+        },
+    };
+    // can be installed already, the version may come later
+    sh.lock().unwrap().rows[i].rel = Some(Ok(rel.clone()));
+    if APPS[i].name == "Ghostery" && let Some((slug, _)) = APPS[i].gecko() {
+        let ver = core::amo_version(slug);
+        sh.lock().unwrap().ublock = ver;
+    }
+    if !rel.ver.is_empty() {
+        return true;
+    }
+    let ver = core::version(&APPS[i], &rel).or(last.then(|| "?".into()));
+    if let (Some(v), Some(Ok(r))) = (&ver, &mut sh.lock().unwrap().rows[i].rel) {
+        r.ver = v.clone();
+    }
+    ver.is_some()
+}
+
+/// Turns the number of bytes downloaded so far into speed, twice a second.
+fn meter(sh: &Sh, ctx: &Context) -> impl Fn(u64) {
+    let last = Cell::new((Instant::now(), 0));
+    move |done| {
+        let (at, was) = last.get();
+        let dt = at.elapsed();
+        if dt >= Duration::from_millis(500) {
+            last.set((Instant::now(), done));
+            sh.lock().unwrap().speed = ((done - was) as f64 / dt.as_secs_f64()) as u64;
+            ctx.request_repaint();
+        }
+    }
+}
+
+/// The mode the row shows: when the release has only one kind of file, that one.
+fn portable(row: &Row, want: bool) -> bool {
+    match &row.rel {
+        Some(Ok(r)) if r.inst.is_none() || r.port.is_none() => r.port.is_some(),
+        _ => want,
     }
 }
 
@@ -200,28 +334,48 @@ fn job(sh: &Sh, ctx: &Context, i: usize, port: bool, dir: &Path, tmp: &Path, br:
     std::fs::create_dir_all(tmp)?;
     let fetch = |rel: core::Rel| {
         let url = if port { rel.port } else { rel.inst }.ok_or("no file for this mode")?;
-        let last = Cell::new(u64::MAX);
-        core::download(&url, tmp, &|d, t| {
+        let (last, meter) = (Cell::new(u64::MAX), meter(sh, ctx));
+        let file = core::download(&url, tmp, &|d, t| {
+            meter(d);
             let p = if t > 0 { d * 100 / t } else { d >> 20 };
             if p != last.replace(p) {
                 set(if t > 0 { format!("{p}%") } else { format!("{p} MB") });
             }
-        })
+        });
+        sh.lock().unwrap().speed = 0;
+        file
     };
     let fresh = || {
         set("resolve".into());
-        fetch(core::resolve(&APPS[i])?)
+        let mut rel = core::resolve(&APPS[i])?;
+        {
+            let mut s = sh.lock().unwrap();
+            if rel.ver.is_empty() {
+                rel.ver = match &s.rows[i].rel {
+                    Some(Ok(old)) => old.ver.clone(),
+                    Some(Err(_)) => "?".into(),
+                    None => String::new(), // still being looked up
+                };
+            }
+            s.rows[i].rel = Some(Ok(rel.clone()));
+        }
+        fetch(rel)
     };
     // a link found at startup may have expired since
     let file = match cached {
         Some(Ok(r)) if !matches!(APPS[i].src, Src::Tpu(_)) => fetch(r).or_else(|_| fresh()),
         _ => fresh().or_else(|_| fresh()),
-    }?;
+    };
+    if let (Err(_), Some(page)) = (&file, APPS[i].manual()) {
+        core::open_page(page)?;
+        return Err("the site refused, download it on the page that has just opened".into());
+    }
+    let file = file?;
     set(if port { "unpack" } else { "install" }.into());
     let a = &APPS[i];
     match a.hook {
         Some(h) => h(&file),
-        None if port => core::portable(&file, &dir.join(a.name.trim_start_matches("└ ")), a.signer),
+        None if port => core::portable(&file, &dir.join(a.folder()), a.signer),
         None => core::install(&file, a.args, a.user, a.signer),
     }
 }
@@ -243,7 +397,15 @@ const COLS: [f32; 6] = [34.0, 190.0, 80.0, 150.0, 110.0, 90.0];
 impl eframe::App for Gui {
     fn ui(&mut self, ui: &mut Ui, _: &mut eframe::Frame) {
         let sh = self.sh.clone();
-        let s = sh.lock().unwrap();
+        let mut s = sh.lock().unwrap();
+        for i in std::mem::take(&mut s.fresh) {
+            self.sel[i] = false;
+        }
+        if s.busy && !self.quit && ui.input(|i| i.viewport().close_requested()) {
+            ui.ctx().send_viewport_cmd(ViewportCommand::CancelClose);
+            self.leave = true;
+        }
+        self.leave &= s.busy;
         let pad = Frame::new().fill(BG).inner_margin(Margin::symmetric(18, 12));
         let q = self.q.to_lowercase();
         let mut vis: Vec<usize> = (0..APPS.len())
@@ -259,12 +421,18 @@ impl eframe::App for Gui {
             self.sel[i] &= !off[i];
         }
         let n = self.sel.iter().filter(|x| **x).count();
-        let mut go = None;
+        let (mut go, mut up) = (None, None);
 
         Panel::top("top").frame(pad).show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(RichText::new("winkit").color(HI));
                 ui.label(RichText::new(format!("{} apps", APPS.iter().filter(|a| a.cat != "ext").count())).color(DIM));
+                if let Some(u) = &s.update {
+                    ui.label(RichText::new(format!("{} available", u.ver)).color(WARN));
+                    if !s.busy && link(ui, "[ update ]", OK) {
+                        up = Some(u.clone());
+                    }
+                }
             });
             ui.add_space(8.0);
             ui.horizontal(|ui| {
@@ -304,11 +472,13 @@ impl eframe::App for Gui {
                     }
                 } else {
                     ui.label(RichText::new("portable dir").color(DIM));
-                    ui.add(TextEdit::singleline(&mut self.dir).frame(Frame::NONE).desired_width(260.0));
+                    if ui.add(TextEdit::singleline(&mut self.dir).frame(Frame::NONE).desired_width(260.0)).changed() {
+                        s.have = core::installed(Path::new(self.dir.trim()));
+                    }
                 }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if s.busy {
-                        ui.label(RichText::new("working...").color(WARN));
+                        ui.label(RichText::new(s.progress()).color(WARN));
                     } else {
                         if link(ui, &format!("[ install {n} ]"), if n > 0 { OK } else { DIM }) && n > 0 {
                             go = Some(false);
@@ -355,8 +525,9 @@ impl eframe::App for Gui {
                         hit |= cell(ui, COLS[1], RichText::new(name).color(if on { HI } else if dis { DIM } else { FG })).clicked();
                         hit |= cell(ui, COLS[2], RichText::new(a.cat).color(DIM)).clicked();
                         let (ver, vc) = match &row.rel {
-                            None => ("...".to_string(), DIM),
-                            Some(Ok(r)) => (r.ver.clone(), DIM),
+                            Some(Ok(_)) if name != a.name => (s.ublock.clone().unwrap_or("?".into()), DIM),
+                            Some(Ok(r)) if !r.ver.is_empty() => (r.ver.clone(), DIM),
+                            None | Some(Ok(_)) => ("...".to_string(), DIM),
                             Some(Err(_)) => ("unavailable".to_string(), ERR),
                         };
                         let v = cell(ui, COLS[3], RichText::new(ver).color(vc));
@@ -379,6 +550,7 @@ impl eframe::App for Gui {
                             }
                         });
                         let (t, c) = match &row.st {
+                            St::Idle if s.have[i] => ("installed".into(), DIM),
                             St::Idle => (String::new(), DIM),
                             St::Busy(t) => (t.clone(), WARN),
                             St::Done => ("done".into(), OK),
@@ -410,8 +582,27 @@ impl eframe::App for Gui {
             });
         });
         drop(s);
+        if self.leave {
+            let r = Modal::new(Id::unique("leave")).show(ui.ctx(), |ui| {
+                ui.label(RichText::new("winkit is still working, close it anyway?").color(HI));
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    if link(ui, "[ stay ]", OK) {
+                        self.leave = false;
+                    }
+                    if link(ui, "[ close ]", ERR) {
+                        self.quit = true;
+                        ui.ctx().send_viewport_cmd(ViewportCommand::Close);
+                    }
+                });
+            });
+            self.leave &= !r.should_close();
+        }
         if let Some(del) = go {
             self.start(ui.ctx().clone(), del);
+        }
+        if let Some(u) = up {
+            self.update(ui.ctx().clone(), u);
         }
     }
 }

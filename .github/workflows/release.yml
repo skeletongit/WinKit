@@ -1,0 +1,30 @@
+name: release
+
+# git tag -a v1.2.3 -m "release notes", then push the tag
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag matches the version in Cargo.toml
+        run: grep -q "^version = \"${TAG#v}\"" Cargo.toml
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - name: Publish
+        run: |
+          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+          mv target/release/winkit.exe WinKit.exe
+          gh release create "$TAG" WinKit.exe --title "$TAG" --notes-from-tag --verify-tag
