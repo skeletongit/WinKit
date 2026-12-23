@@ -410,7 +410,7 @@ fn signed_by(file: &Path, who: &str) -> R<()> {
     use std::os::windows::process::CommandExt;
     let path = file.display().to_string().replace('\'', "''");
     let out = Command::new(system(r"System32\WindowsPowerShell\v1.0\powershell.exe"))
-        .args(["-NoProfile", "-Command", &format!("$s = Get-AuthenticodeSignature -LiteralPath '{path}'; if ($s.SignerCertificate) {{ \"$($s.Status)|$($s.SignerCertificate.GetNameInfo('SimpleName', $false))\" }} else {{ $s.Status }}")])
+        .args(["-NoProfile", "-Command", &format!("[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false; $s = Get-AuthenticodeSignature -LiteralPath '{path}'; if ($s.SignerCertificate) {{ \"$($s.Status)|$($s.SignerCertificate.GetNameInfo('SimpleName', $false))\" }} else {{ $s.Status }}")])
         .env("PSModulePath", system(r"System32\WindowsPowerShell\v1.0\Modules")) // system modules only: not the user's, not PowerShell 7's
         .creation_flags(0x0800_0000)
         .output()?;

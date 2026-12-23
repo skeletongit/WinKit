@@ -21,7 +21,7 @@ Tick the boxes, hit `install`, go make some tea.
 | **Always up to date** | No versions are hardcoded: WinKit looks up the latest ones at startup |
 | **Portable** | Many programs can simply be unpacked into a folder of your choice |
 | **Extensions** | Adds extensions to Chrome, Brave, Helium and Firefox |
-| **Signature check** | The publisher of 57 programs is verified before anything runs |
+| **Signature check** | The publisher of 62 programs is verified before anything runs |
 | **Single file** | About 15 MB, WinKit itself needs no installation |
 
 ## Usage
@@ -33,7 +33,7 @@ Tick the boxes, hit `install`, go make some tea.
 
 ## Catalog
 
-81 programs and 10 browser extensions. "Yes" under Signature means the publisher is verified before the file is used.
+89 programs and 10 browser extensions. "Yes" under Signature means the publisher is verified before the file is used.
 
 <details>
 <summary><b>Browsers</b> (4)</summary>
@@ -65,13 +65,15 @@ Tick the boxes, hit `install`, go make some tea.
 </details>
 
 <details>
-<summary><b>Media</b> (14)</summary>
+<summary><b>Media</b> (16)</summary>
 <br>
 
 | Program | What it is | Install | Portable | Signature |
 |:--|:--|:-:|:-:|:-:|
 | **Equalizer APO** | System-wide audio equalizer | yes |  |  |
 | **foobar2000** | Lightweight audio player | yes |  | yes |
+| **grab.** | Music player from Telegram with search and shared listening | yes |  |  |
+| **HandBrake** | Video converter and compressor, needs .NET Desktop 10 | yes | yes | yes |
 | **ImageGlass** | Image viewer | yes | yes | yes |
 | **LosslessCut** | Fast video trimming without re-encoding |  | yes |  |
 | **OBS Studio** | Screen recording and live streaming | yes | yes | yes |
@@ -88,16 +90,19 @@ Tick the boxes, hit `install`, go make some tea.
 </details>
 
 <details>
-<summary><b>Utilities</b> (9)</summary>
+<summary><b>Utilities</b> (12)</summary>
 <br>
 
 | Program | What it is | Install | Portable | Signature |
 |:--|:--|:-:|:-:|:-:|
 | **7-Zip** | File archiver | yes |  |  |
 | **AutoHotkey** | Hotkey and automation scripts | yes | yes |  |
+| **Bitwarden** | Password manager | yes | yes | yes |
 | **Everything** | Instant file search across all drives | yes | yes | yes |
 | **Filee** | Offline converter for images, documents, video and audio | yes | yes | yes |
 | **Notepad++** | Text editor | yes | yes | yes |
+| **Obsidian** | Notes stored as Markdown files | yes |  |  |
+| **PowerToys** | Microsoft's set of Windows utilities | yes |  | yes |
 | **Rufus** | Creates bootable USB drives |  | yes | yes |
 | **TranslucentTB** | Transparent taskbar | yes | yes | yes |
 | **Ventoy** | Multiboot USB drive: copy ISO files and boot |  | yes |  |
@@ -106,13 +111,14 @@ Tick the boxes, hit `install`, go make some tea.
 </details>
 
 <details>
-<summary><b>Development</b> (7)</summary>
+<summary><b>Development</b> (8)</summary>
 <br>
 
 | Program | What it is | Install | Portable | Signature |
 |:--|:--|:-:|:-:|:-:|
 | **Git** | Version control system | yes | yes | yes |
 | **GitHub Desktop** | Git with a proper interface | yes |  | yes |
+| **Java 21** | Java for Minecraft mods, servers and other programs, Eclipse Temurin JDK | yes | yes | yes |
 | **Node.js** | JavaScript outside the browser, latest LTS release | yes | yes | yes |
 | **Python** | Programming language, added to PATH | yes |  | yes |
 | **Rust** | The Rust language, installed with rustup | yes |  |  |
@@ -182,12 +188,14 @@ Tick the boxes, hit `install`, go make some tea.
 </details>
 
 <details>
-<summary><b>Network</b> (2)</summary>
+<summary><b>Network</b> (4)</summary>
 <br>
 
 | Program | What it is | Install | Portable | Signature |
 |:--|:--|:-:|:-:|:-:|
+| **AmneziaVPN** | VPN client that can set up your own server | yes |  | yes |
 | **Happ** | VPN client for subscriptions and vless, vmess and other keys | yes |  | yes |
+| **INCY** | Xray proxy client for vless, vmess and other keys, early version | yes | yes |  |
 | **zapret** | Unblocks Discord and YouTube without a VPN, run general.bat as administrator |  | yes |  |
 
 </details>
